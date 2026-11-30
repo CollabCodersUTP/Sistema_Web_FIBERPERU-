@@ -30,7 +30,7 @@ Alineado con el framework ágil Scrum, el Product Backlog organiza las necesidad
 | **PB-10** | Como Técnico Instalador, quiero vincular los números de serie de los dispositivos físicos que instalé a la orden de trabajo actual. | Media | Instalación | ✅ **Implementado** (`OrdenDispositivoController`) |
 | **PB-11** | Como Coordinador, quiero aprobar o rechazar (observar) las evidencias enviadas por los técnicos antes de cerrar formalmente una orden. | Media | Validación y Cierre | ✅ **Implementado** (`EvidenciaInstalacionService.evaluarEvidencia`) |
 | **PB-12** | Como Coordinador, quiero consultar el historial completo de instalaciones realizadas para mantener la trazabilidad operativa. | Media | Trazabilidad | ✅ **Implementado** (`HistorialOrdenController` + auditoría de BD) |
-| **PB-13** | Como Administrador, quiero visualizar un dashboard y generar reportes con KPIs operativos para supervisar el desempeño general. | Media | Reportes | 🟡 **Frontend en integración** (Métricas de BD listas) |
+| **PB-13** | Como Administrador, quiero visualizar un dashboard y generar reportes con KPIs operativos para supervisar el desempeño general. | Media | Reportes | ✅ **Comprobado en Azure** (dashboard, indicadores operativos y exportación Excel/CSV) |
 | **PB-14** | Como Cliente, quiero consultar el estado de avance de mis solicitudes desde mi cuenta para realizar seguimiento al servicio. | Baja | Seguimiento Cliente | ✅ **Implementado** (`SeguimientoPublicoController`) |
 
 ---
@@ -57,10 +57,10 @@ Alineado con el framework ágil Scrum, el Product Backlog organiza las necesidad
 | **RF-16** | Adjuntar evidencias multimedia de la instalación, aceptando formatos de imagen (JPG, PNG) y documentos (PDF). | Técnico | `EvidenciaInstalacionController.java` | ✅ Implementado |
 | **RF-17** | Revisar evidencias por el coordinador; en caso de inconsistencias, devolver la orden al técnico para su subsanación. | Coordinador | `EvidenciaInstalacionService.evaluarEvidencia` | ✅ Implementado |
 | **RF-18** | Cerrar definitivamente una orden cuando la instalación, los equipos y sus evidencias hayan sido validadas como conformes. | Coordinador | `OrdenTrabajoService.validarCierreConforme` | ✅ Implementado |
-| **RF-19** | Consultar el historial completo de solicitudes, órdenes e instalaciones realizadas (Trazabilidad operativa). | Administrador, Coordinador | `HistorialOrdenController.java` | ✅ Implementado |
+| **RF-19** | Consultar el ciclo de solicitudes y órdenes y sus eventos registrados. | Administrador | `HistorialOrdenController` / `HistorialSolicitudController` / Historial y trazabilidad | ✅ Comprobado en Azure; cobertura desde la activación de la auditoría |
 | **RF-20** | Buscar y filtrar órdenes por múltiples criterios: cliente, técnico, rango de fechas y estado actual. | Administrador, Coordinador | `OrdenTrabajoRepository.java` | ✅ Implementado |
-| **RF-21** | Generar reportes consolidados (en formatos exportables) sobre instalaciones programadas, pendientes, ejecutadas y cerradas. | Administrador | `ReporteService.java` / Dashboard | 🟡 En integración |
-| **RF-22** | Generar automáticamente una alerta o notificación al técnico cuando se le asigne o modifique una orden. | Sistema | Eventos de dominio | 🟡 En integración |
+| **RF-21** | Exportar el reporte consolidado de órdenes según los filtros aplicados. | Administrador | Excel y CSV desde Órdenes | ✅ Comprobado en la aplicación publicada |
+| **RF-22** | Generar avisos al técnico ante asignación o reprogramación de una orden. | Sistema | Servicio de notificaciones y campana del técnico | ✅ Comprobado en Azure con asignación y reprogramación |
 | **RF-23** | Consultar el estado de avance de solicitudes e instalaciones por parte del cliente mediante número de ticket/código. | Cliente, Público | `SeguimientoPublicoController.java` | ✅ Implementado |
 
 ---
@@ -72,11 +72,11 @@ Alineado con el framework ágil Scrum, el Product Backlog organiza las necesidad
 | **RNF-01** | Usabilidad | Diseño responsivo (*Mobile First*), garantizando visualización fluida en smartphones de técnicos en campo. | Framework React / Next.js con TailwindCSS y diseño viewport responsivo. |
 | **RNF-02** | Rendimiento | Tiempo máximo de respuesta $\le 2$ segundos en operaciones habituales de consulta y registro bajo red estándar. | Índices relacionales en PostgreSQL, DTOs ligeros y consultas JPQL optimizadas. |
 | **RNF-03** | Seguridad (Auth) | Autenticación y manejo de sesiones de la API REST de forma sin estado (*Stateless*) mediante tokens JWT. | `JwtAuthenticationFilter` en Spring Security con validación de firma Bearer token. |
-| **RNF-04** | Seguridad (Datos) | Encriptación asimétrica/hash fuerte de contraseñas de usuario, prohibiendo almacenamiento en texto plano. | Uso de `BCryptPasswordEncoder` (cost factor 10) al registrar y autenticar credenciales. |
+| **RNF-04** | Seguridad (Datos) | Hash unidireccional de contraseñas; no se almacenan en texto plano. | `BCryptPasswordEncoder` al registrar, autenticar y restablecer credenciales. |
 | **RNF-05** | Autorización | Validación de roles en cada petición HTTP denegando accesos no autorizados con código HTTP 403 Forbidden. | Configuración de reglas `hasRole()` / `hasAnyRole()` en `SecurityConfig.java`. |
 | **RNF-06** | Seguridad (Validación) | Sanitización y validación estricta de todos los datos de entrada para prevenir inyecciones SQL y ataques XSS. | Anotaciones Jakarta Bean Validation (`@NotNull`, `@Size`, `@Pattern`) y JPA Parameter Binding. |
-| **RNF-07** | Disponibilidad | Arquitectura orientada a un Uptime operativo del 99.9% durante las ventanas de servicio de la empresa. | Servicios desacoplados en contenedores Docker y despliegue en Microsoft Azure. |
-| **RNF-08** | Respaldo | Base de datos relacional con políticas de respaldo (*backups*) automatizados diarios y almacenamiento redundante. | Políticas de snapshots periódicos de base de datos PostgreSQL en cloud storage. |
+| **RNF-07** | Disponibilidad | Arquitectura orientada a un uptime operativo del 99,9 % como objetivo de diseño. | Servicios desplegados en Azure; HA ensayada temporalmente en un laboratorio separado y retirado. El servidor habitual B1ms conserva HA deshabilitada. |
+| **RNF-08** | Respaldo | Respaldos automáticos diarios de PostgreSQL y comprobación de recuperación. | Copias administradas de Azure y retención de siete días comprobadas; restauración de 20 tablas/196 registros e integridad verificada. La redundancia geográfica no se presenta como habilitada. |
 | **RNF-09** | Compatibilidad | Compatibilidad cruzada en navegadores basados en Chromium (Google Chrome, Microsoft Edge) y Mozilla Firefox. | Estándares web ECMAScript 6+ y soporte multiplataforma verificado. |
 | **RNF-10** | Escalabilidad | Arquitectura modular de capas (Controladores, Servicios, Repositorios) que permite anexar módulos sin impacto al core. | Arquitectura en capas desacopladas en Spring Boot orientada a microcomponentes. |
 | **RNF-11** | Mantenibilidad | Código fuente versionado semánticamente a través de Git y GitHub, con gestión formal en Maven (`pom.xml`) y pnpm. | Control de dependencias estricto y ramas estructuradas (`main`, `develop`, `feature/*`). |

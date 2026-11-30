@@ -46,6 +46,8 @@ jobs:
         sudo apt-get update
         sudo apt-get install -y postgresql-client
         PGPASSWORD="$SPRING_DATASOURCE_PASSWORD" psql -h localhost -U postgres -d fiberperu_db -v ON_ERROR_STOP=1 -f database/01_schema.sql
+        PGPASSWORD="$SPRING_DATASOURCE_PASSWORD" psql -h localhost -U postgres -d fiberperu_db -v ON_ERROR_STOP=1 -f database/08_recuperacion_acceso.sql
+        PGPASSWORD="$SPRING_DATASOURCE_PASSWORD" psql -h localhost -U postgres -d fiberperu_db -v ON_ERROR_STOP=1 -f database/09_solicitudes_servicio.sql
 
     - name: Build and test backend
       run: mvn -B verify --file Backend/pom.xml

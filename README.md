@@ -2,7 +2,9 @@
 
 > **Empresa:** FIBERPERU E.I.R.L. (RUC: 20514491187)  
 > **Curso:** Curso Integrador II: Sistemas (UTP)  
-> **Estado del Proyecto:** En Desarrollo (Agosto 2026 - Diciembre 2026)
+> **Estado del Proyecto:** Versión funcional desplegada en Azure; cierre documental del avance final.
+>
+> **Actualizado:** 30 de noviembre de 2026. La evidencia de Jira del capítulo XI está a cargo del equipo responsable de incidentes.
 
 ---
 
@@ -19,8 +21,9 @@
 10. [Restricciones del Sistema](#-restricciones-del-sistema)
 11. [Indicadores KPI y Acuerdos de Nivel de Servicio (SLA)](#-indicadores-kpi-y-acuerdos-de-nivel-de-servicio-sla)
 12. [Verificación y Despliegue V1 (Capítulo VII)](#-verificación-y-despliegue-v1)
-13. [Planificación Ágil (Framework Scrum)](#-planificación-ágil-framework-scrum)
-14. [Equipo de Desarrollo](#-equipo-de-desarrollo)
+13. [Estado verificado del avance final](#estado-verificado-del-avance-final)
+14. [Planificación Ágil (Framework Scrum)](#-planificación-ágil-framework-scrum)
+15. [Equipo de Desarrollo](#-equipo-de-desarrollo)
 
 
 ---
@@ -46,7 +49,7 @@ El sistema ha sido estructurado bajo un modelo cliente-servidor robusto, seguro 
 * **Base de Datos:** PostgreSQL 18 en el entorno local y Azure Database for PostgreSQL en la nube.
 * **Control de Versiones:** Git y GitHub (`main`, `develop`, feature branches).
 * **Integración Continua:** GitHub Actions (compilación Maven y ejecución de pruebas).
-* **Entorno Cloud:** Microsoft Azure (Azure App Service, Azure Blob Storage).
+* **Entorno Cloud:** Microsoft Azure (Azure Static Web Apps, Azure App Service, Azure Database for PostgreSQL Flexible Server y Azure Blob Storage).
 * **Herramientas de Modelado:** Bizagi Modeler (BPMN), Draw.io (DER/UML), Figma (Wireframes/Mockups), Postman.
 
 ---
@@ -74,7 +77,7 @@ Para activar los avisos de asignación y reprogramación al técnico (RF-22) en 
 
 Para registrar la creación y evaluación de nuevas solicitudes con fecha, hora y usuario, ejecutar [`database/06_historial_solicitud.sql`](database/06_historial_solicitud.sql) en la base existente **antes** de publicar el backend de auditoría. Los registros anteriores permanecen sin eventos retrospectivos porque no se puede atribuir con certeza su autor.
 
-Los pasos para preparar la base de datos, ejecutar ambos módulos y comprobarlos localmente están en la [guía técnica de la V1](documentacion/GUIA_TECNICA_V1.md).
+Para las funciones SOL-02/SOL-03/SOL-04, aplicar después las migraciones aditivas [`08_recuperacion_acceso.sql`](database/08_recuperacion_acceso.sql) y [`09_solicitudes_servicio.sql`](database/09_solicitudes_servicio.sql). El control de dispositivos y la consulta de KPI-04 se describen en [`07_medicion_kpi04.sql`](database/07_medicion_kpi04.sql). Los pasos para preparar la base, ejecutar ambos módulos y comprobarlos localmente están en la [guía técnica de la V1](documentacion/GUIA_TECNICA_V1.md).
 
 La integración continua de GitHub Actions compila y prueba `Backend/pom.xml` con Java 21 y una base PostgreSQL temporal. El flujo de despliegue a `fiberperu-api-dev` se ejecuta manualmente desde **Actions → Azure Deployment CD → Run workflow**, una vez integrado en la rama predeterminada. Para iniciar sesión en Azure utiliza OIDC y los secretos del repositorio `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` y `AZURE_SUBSCRIPTION_ID`.
 
@@ -96,7 +99,7 @@ fiberperu-instalaciones/
 ├── Backend/                 # API REST desarrollada en Java 21 / Spring Boot
 │   ├── src/main/java/com/fiberperu/demo/
 │   │   ├── config/          # Seguridad Spring Security, JWT, CORS, Auditing
-│   │   ├── controller/      # Endpoints REST (14 controladores)
+│   │   ├── controller/      # Controladores REST de la API
 │   │   ├── dto/             # Data Transfer Objects para requests y responses
 │   │   ├── entity/          # Entidades JPA (Usuario, Cliente, OrdenTrabajo, etc.)
 │   │   ├── repository/      # Repositorios Spring Data JPA con queries personalizadas
@@ -105,8 +108,8 @@ fiberperu-instalaciones/
 │   └── pom.xml              # Dependencias Maven (Lombok, JWT, PostgreSQL, Validation)
 ├── frontend/                # Interfaz de usuario Next.js / React
 │   ├── app/                 # Páginas, layout y componentes interactivos
-│   └── services/            # Cliente HTTP Axios / Fetch hacia la API REST
-├── database/                # Scripts SQL (01_schema.sql, 02_seeds.sql, 03_demo_data.sql)
+│   └── services/            # Cliente HTTP Fetch hacia la API REST
+├── database/                # Esquema inicial, datos demo y migraciones aditivas
 ├── documentacion/           # Especificación SRS, Project Charter, diagramas
 ├── diagramas/               # Diagramas BPMN, conceptuales, lógicos y UML
 ├── .gitignore               # Archivos ignorados por Git
@@ -133,7 +136,7 @@ El Product Backlog agrupa las historias de usuario organizadas por módulo y pri
 | **PB-10** | Como Técnico Instalador, quiero vincular los números de serie de los dispositivos físicos que instalé a la orden de trabajo actual. | Instalación | Media | ✅ **Implementado** (`OrdenDispositivoController`) |
 | **PB-11** | Como Coordinador, quiero aprobar o rechazar (observar) las evidencias enviadas por los técnicos antes de cerrar formalmente una orden. | Validación y Cierre | Media | ✅ **Implementado** (`EvidenciaInstalacionService.evaluarEvidencia`) |
 | **PB-12** | Como Coordinador, quiero consultar el historial completo de instalaciones realizadas para mantener la trazabilidad operativa. | Trazabilidad | Media | ✅ **Implementado** (`HistorialOrdenController` + auditoría JPA) |
-| **PB-13** | Como Administrador, quiero visualizar un dashboard y generar reportes con KPIs operativos para supervisar el desempeño general. | Reportes | Media | 🟡 **Frontend en integración** (Métricas base calculadas en API) |
+| **PB-13** | Como Administrador, quiero visualizar un dashboard y generar reportes con KPIs operativos para supervisar el desempeño general. | Reportes | Media | ✅ **Comprobado en Azure** (dashboard, indicadores operativos y reportes Excel/CSV) |
 | **PB-14** | Como Cliente, quiero consultar el estado de avance de mis solicitudes desde mi cuenta para realizar seguimiento al servicio. | Seguimiento Cliente | Baja | ✅ **Implementado** (`SeguimientoPublicoController`) |
 
 ---
@@ -162,7 +165,7 @@ A continuación se detalla la matriz de requerimientos funcionales del sistema c
 | **RF-16** | Adjuntar evidencias multimedia de la instalación (imágenes JPG, PNG y documentos PDF). | Técnico | `EvidenciaInstalacionController` | ✅ Implementado |
 | **RF-17** | Revisar evidencias por parte del coordinador con capacidad de aprobar u observar para subsanación. | Coordinador | `EvidenciaInstalacionService` | ✅ Implementado |
 | **RF-18** | Cerrar definitivamente una orden de trabajo cuando equipos y evidencias estén conformes. | Coordinador | `OrdenTrabajoService.validarCierreConforme` | ✅ Implementado |
-| **RF-19** | Consultar el ciclo de solicitudes y órdenes y sus eventos registrados. | Administrador | Auditoría de órdenes y solicitudes en Historial y trazabilidad | 🟡 Auditoría de solicitudes preparada; falta verificarla en Azure |
+| **RF-19** | Consultar el ciclo de solicitudes y órdenes y sus eventos registrados. | Administrador | Auditoría de órdenes y solicitudes en Historial y trazabilidad | ✅ Comprobado en Azure: ciclo de solicitudes y órdenes con eventos, responsable y fecha |
 | **RF-20** | Buscar y filtrar órdenes por cliente, técnico, estado actual y rango de fechas. | Coordinador / Administrador | `OrdenTrabajoRepository` | ✅ Implementado |
 | **RF-21** | Exportar el reporte consolidado de órdenes según los filtros aplicados. | Administrador | Excel y CSV desde Órdenes | ✅ Comprobado en la aplicación publicada |
 | **RF-22** | Generar notificaciones / alertas al técnico ante asignación o reprogramación de orden. | Sistema | Servicio de avisos y campana del técnico | ✅ Comprobado en Azure con asignación y reprogramación |
@@ -182,8 +185,8 @@ Los requerimientos no funcionales definen los criterios de calidad, arquitectura
 | **RNF-04** | Seguridad (Datos) | Encriptación unidireccional y robusta de contraseñas de usuario, prohibiendo almacenamiento en texto plano. | Algoritmo `BCryptPasswordEncoder` configurado en `SecurityConfig`. |
 | **RNF-05** | Autorización | Control de acceso basado en roles (RBAC) con denegación explícita (HTTP 403 Forbidden) para accesos no autorizados. | Reglas de autorización en endpoints Spring Security (`hasAnyRole`, `hasRole`). |
 | **RNF-06** | Seguridad (Validación) | Sanitización y validación estricta de datos de entrada para mitigar inyecciones SQL y ataques Cross-Site Scripting (XSS). | Bean Validation (`@Valid`, `@NotBlank`), consultas parametrizadas JPA y escaping en frontend. |
-| **RNF-07** | Disponibilidad | Arquitectura diseñada para un Uptime operativo del 99.9% durante ventanas de servicio. | Configuración de servicios desacoplados en contenedores y despliegue en Microsoft Azure. |
-| **RNF-08** | Respaldo | Políticas de respaldo (*Backups*) automáticos diarios de la base de datos relacional. | Se comprobó un respaldo y una restauración manual. La automatización diaria y su retención siguen como política propuesta. |
+| **RNF-07** | Disponibilidad | Arquitectura diseñada para un Uptime operativo del 99.9% durante ventanas de servicio. | Servicios desacoplados desplegados en Azure. El 99,9 % es un objetivo de diseño; el servidor habitual B1ms conserva HA deshabilitada y el ensayo temporal de HA se documenta por separado. |
+| **RNF-08** | Respaldo | Políticas de respaldo (*Backups*) automáticos diarios de la base de datos relacional. | Respaldos automáticos diarios de Azure PostgreSQL y retención de siete días comprobados; restauración e integridad verificadas en local y en un laboratorio separado de Azure. |
 | **RNF-09** | Compatibilidad | Funcionamiento multiplataforma sin pérdida de funciones en navegadores Chromium (Chrome, Edge) y Mozilla Firefox. | Estándares web modernos ECMAScript 6+ y CSS3 validados. |
 | **RNF-10** | Escalabilidad | Arquitectura multicapa desacoplada (Controladores $\to$ Servicios $\to$ Repositorios $\to$ Base de Datos). | Patrón de capas Spring Boot que permite incorporar nuevos módulos sin afectar el núcleo. |
 | **RNF-11** | Mantenibilidad | Versionado semántico del código fuente en Git/GitHub con gestión de dependencias estandarizada en Maven y npm/pnpm. | `pom.xml` estructurado, `.gitignore` exhaustivo y ramas organizadas (`main`, `develop`). |
@@ -195,7 +198,7 @@ Los requerimientos no funcionales definen los criterios de calidad, arquitectura
 
 ## ⚖️ Reglas de Negocio
 
-Las reglas de negocio describen el proceso de instalación de FIBERPERU E.I.R.L. La matriz RN del informe APF2 distingue cuáles están verificadas, parciales o pendientes en la V1; la tabla siguiente resume los componentes y validaciones relacionados:
+Las reglas de negocio describen el proceso de instalación de FIBERPERU E.I.R.L. La matriz RN del informe final conserva las verificaciones y evidencias de la versión publicada; la tabla siguiente resume los componentes y validaciones relacionados:
 
 ```mermaid
 stateDiagram-v2
@@ -256,16 +259,42 @@ stateDiagram-v2
 ## 📈 Indicadores KPI y Acuerdos de Nivel de Servicio (SLA)
 
 ### Indicadores Clave de Desempeño (KPIs)
-* **KPI-01 (Tiempo promedio de evaluación de solicitudes):**
-  $$T_{\text{promedio}} = \frac{\sum_{i=1}^{n} (T_{\text{evaluación}} - T_{\text{registro}})}{n}$$
-* **KPI-02 (Porcentaje de instalaciones completadas en la fecha programada):**
-  $$P_{\text{fecha}} = \left(\frac{N_{\text{en\_fecha}}}{N_{\text{programadas}}}\right) \times 100$$
-* **KPI-03 (Porcentaje de órdenes cerradas correctamente):**
-  $$P_{\text{cierre}} = \left(\frac{N_{\text{cerradas\_correctamente}}}{N_{\text{finalizadas}}}\right) \times 100$$
-* **KPI-04 (Porcentaje de instalaciones sin retrasos por falta de dispositivos):**
-  $$P_{\text{dispositivos}} = \left(\frac{N_{\text{sin\_retraso}}}{N_{\text{realizadas}}}\right) \times 100$$
-* **KPI-05 (Porcentaje de órdenes programadas y asignadas oportunamente):**
-  $$P_{\text{oportunas}} = \left(\frac{N_{\text{oportunas}}}{N_{\text{requeridas}}}\right) \times 100$$
+
+#### KPI-01 — Tiempo promedio de evaluación de solicitudes
+
+```math
+T_{\text{promedio}} = \frac{\sum_{i=1}^{n}\left(T_{\text{evaluación},i} - T_{\text{registro},i}\right)}{n}
+```
+
+`n` es el número de solicitudes evaluadas del periodo; el resultado se expresa en horas.
+
+#### KPI-02 — Instalaciones completadas en la fecha programada
+
+```math
+P_{\text{fecha}} = \frac{N_{\text{en fecha}}}{N_{\text{programadas}}} \times 100
+```
+
+#### KPI-03 — Órdenes cerradas correctamente
+
+```math
+P_{\text{cierre}} = \frac{N_{\text{cerradas correctamente}}}{N_{\text{finalizadas}}} \times 100
+```
+
+#### KPI-04 — Instalaciones sin retrasos por falta de dispositivos
+
+```math
+P_{\text{dispositivos}} = \frac{N_{\text{sin retraso por dispositivos}}}{N_{\text{finalizadas}}} \times 100
+```
+
+Se seleccionan las órdenes finalizadas durante el periodo y se utiliza el último control de dispositivos registrado para cada una. El indicador se consulta desde el detalle de la orden mediante `GET /api/v1/indicadores/kpi04?desde=AAAA-MM-DD&hasta=AAAA-MM-DD`. Si hay órdenes sin clasificar, devuelve `INCOMPLETO` y no publica un porcentaje; sin órdenes, devuelve `SIN_DATOS`.
+
+#### KPI-05 — Órdenes programadas y asignadas oportunamente
+
+```math
+P_{\text{oportunas}} = \frac{N_{\text{oportunas}}}{N_{\text{requeridas}}} \times 100
+```
+
+Los cocientes requieren un denominador mayor que cero; si no hay una muestra válida, se informa que no hay datos. El dashboard muestra cantidades de solicitudes, órdenes por estado y equipos disponibles. KPI-04 dispone de cálculo integrado por periodo; KPI-01, KPI-02, KPI-03 y KPI-05 cuentan con mediciones piloto documentadas en el informe. Estas muestras no representan cumplimiento general de los SLA ni un panel automático de los cinco indicadores.
 
 ### Acuerdos de Nivel de Servicio (SLA)
 
@@ -281,21 +310,42 @@ stateDiagram-v2
 
 ## 🚀 Verificación y Despliegue V1
 
-> El [borrador anterior del capítulo VII](./documentacion/CAPITULO_VII_VERIFICACION_Y_DESPLIEGUE_V1.md) se conserva como referencia. La matriz y las evidencias vigentes están en el capítulo VII del informe APF2.
+> El [borrador anterior del capítulo VII](./documentacion/CAPITULO_VII_VERIFICACION_Y_DESPLIEGUE_V1.md) se conserva como referencia. La matriz y las evidencias vigentes están en el capítulo VII del informe final.
 
 ### 7.1. Pruebas Funcionales y No Funcionales (Validación del Servicio)
-* El informe APF2 reúne 42 casos (`C-01` a `C-42`) con resultados y evidencias, incluidos escenarios alternativos y negativos de solicitudes, órdenes, dispositivos, autorización y exportación.
+* El informe final reúne 42 casos (`C-01` a `C-42`) con resultados y evidencias, incluidos escenarios alternativos y negativos de solicitudes, órdenes, dispositivos, autorización y exportación.
 * Para RNF-02 se registraron 11 consultas locales a `GET /api/v1/ordenes`: promedio de **66,63 ms** y máximo de **85,31 ms**. La medición corresponde a esa consulta y a ese entorno; no representa el rendimiento de toda la aplicación publicada.
 * La seguridad y el diseño responsivo se documentan con sus pruebas y límites en el apartado 7.1 del informe.
 
 ### 7.2. Evidencia de Despliegue en Plataforma Cloud (Versión Inicial)
 * **Arquitectura en Microsoft Azure:**
-  * **Grupo de Recursos:** `rg-fiberperu-dev` (Región: `East US`).
+  * **Grupo de Recursos:** `rg-fiberperu-dev`; backend y PostgreSQL verificados en Chile Central.
   * **Backend Web App:** `fiberperu-api-dev` (Azure App Service Linux - Java 21 / Spring Boot 3.5.16).
   * **Frontend:** [Azure Static Web Apps](https://victorious-dune-0d1a9701e.4.azurestaticapps.net/).
   * **Base de Datos:** Azure Database for PostgreSQL Flexible Server (`fiberperu-pg-p01`), con `fiberperu_db` restaurada.
   * **Almacenamiento Multimedia:** Azure Blob Storage (`stfiberperu2026p01`, contenedor privado `evidencias`).
 * **Publicación del backend:** [`.github/workflows/cd-azure.yml`](./.github/workflows/cd-azure.yml) permite ejecutar manualmente el empaquetado Maven y el despliegue a Azure App Service. El acceso a Azure se realiza mediante OIDC. El capítulo IX del informe APF3 documenta la ejecución satisfactoria de este flujo.
+
+---
+
+## Estado verificado del avance final
+
+La versión publicada integra las funciones principales de instalación, auditoría, reportes, avisos y atención de servicios. Las evidencias corresponden a pruebas académicas con datos de ensayo y conservan el alcance y la fecha de cada verificación.
+
+| Área | Resultado verificado |
+| --- | --- |
+| Dashboard y reportes | Panel operativo, filtros de órdenes y exportación Excel/CSV; PB-13 y RF-21 comprobados. |
+| Auditoría RF-19 | Consulta del ciclo de solicitudes y órdenes en **Historial y trazabilidad**, con responsable y fecha. La cobertura comienza con la activación de la auditoría; no se reconstruyen eventos anteriores. |
+| Atención de servicios | SOL-02: aprobación, entrega de CSV y cierre; SOL-03: aprobación, alta comprobada y cierre; SOL-04: restablecimiento asistido e ingreso verificado. |
+| Capítulo XII — Monitoreo | Regla de CPU de Azure creada, activación de prueba y resolución comprobadas; umbral final configurado en 80 %. |
+| Capítulo XIII — Backups | Copias automáticas de PostgreSQL con siete días de retención; recuperación de datos y de un archivo de Blob Storage verificadas. |
+| Capítulo XIII — HA | Conmutación planeada de PostgreSQL en laboratorio temporal de Azure; 20 tablas y 196 registros sin diferencias antes/después. La ventana observada de reconexión fue de 20,781 s. El laboratorio fue eliminado. |
+| Capítulo XIII — Recuperación funcional | Base restaurada, backend y frontend locales operativos, navegación e historial comprobados y lectura de los 16 archivos de evidencias mediante la API. Los procesos locales se detuvieron al finalizar. |
+| Capítulo XI — Jira | Falta consolidar la evidencia de atención de incidentes que prepara el compañero responsable de Jira. |
+
+El ensayo de recuperación funcional tuvo una fase automática de **24,156 s** y terminó su validación visual en **200,469 s**, con artefactos y permisos previamente preparados. Son mediciones del entorno de ensayo. El servidor habitual permanece `Ready`, en `Standard_B1ms`, con HA deshabilitada; la prueba temporal no representa HA permanente de toda la plataforma ni una reconstrucción regional de Azure.
+
+La configuración y los pasos de publicación están en la [guía de servicios y continuidad](documentacion/DESPLIEGUE_SERVICIOS_Y_CONTINUIDAD.md). Las migraciones aditivas de servicios deben aplicarse antes de iniciar el backend actualizado. La publicación del repositorio ejecuta CI; el despliegue de App Service continúa siendo manual.
 
 ---
 

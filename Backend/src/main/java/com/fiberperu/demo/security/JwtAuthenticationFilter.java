@@ -33,6 +33,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         if (StringUtils.hasText(token)
                 && tokenProvider.validateToken(token)
+                && tokenProvider.credencialesVigentes(token)
                 && SecurityContextHolder.getContext().getAuthentication() == null) {
 
             String correo = tokenProvider.getCorreoFromJwt(token);

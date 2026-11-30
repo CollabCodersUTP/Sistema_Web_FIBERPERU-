@@ -3,6 +3,7 @@ package com.fiberperu.demo.controller;
 import com.fiberperu.demo.dto.auth.AuthRequest;
 import com.fiberperu.demo.dto.auth.AuthResponse;
 import com.fiberperu.demo.security.JwtTokenProvider;
+import com.fiberperu.demo.service.RecuperacionAccesoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -23,6 +24,7 @@ public class AuthController {
 
     private final AuthenticationManager authenticationManager;
     private final JwtTokenProvider tokenProvider;
+    private final RecuperacionAccesoService recuperacionAccesoService;
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> iniciarSesion(
@@ -41,6 +43,8 @@ public class AuthController {
 
         String token =
                 tokenProvider.generateToken(authentication);
+
+        recuperacionAccesoService.confirmarIngreso(authentication.getName());
 
         Set<String> roles =
                 authentication.getAuthorities()

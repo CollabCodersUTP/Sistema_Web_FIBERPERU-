@@ -28,10 +28,11 @@ export async function fetchApi<T>(endpoint: string, options: RequestInit = {}): 
   return response.json();
 }
 
-export async function fetchApiBlob(endpoint: string): Promise<Blob> {
+export async function fetchApiBlob(endpoint: string, options: RequestInit = {}): Promise<Blob> {
   const token = localStorage.getItem('fiberperu_token');
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    ...options,
+    headers: { ...(options.headers as Record<string, string>), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     cache: 'no-store',
   });
 
