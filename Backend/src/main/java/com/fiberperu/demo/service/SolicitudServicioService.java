@@ -106,7 +106,10 @@ public class SolicitudServicioService {
     }
     private Usuario actor(String correo) {
         Usuario actor=usuarios.findByCorreo(correo).orElseThrow(()->new AccessDeniedException("Usuario no encontrado"));
-        if(!Boolean.TRUE.equals(actor.getEstado()))throw new AccessDeniedException("Usuario inactivo");return actor;
+        if(!Boolean.TRUE.equals(actor.getEstado()))throw new AccessDeniedException("Usuario inactivo");
+        if(!admin(actor)&&actor.getRol().getNombre()!=RoleName.ROLE_COORDINADOR)
+            throw new AccessDeniedException("La atención de servicios corresponde a Coordinación o Administración");
+        return actor;
     }
     private boolean admin(Usuario u){return u.getRol().getNombre()==RoleName.ROLE_ADMINISTRADOR;}
     private void exigirAdmin(Usuario u){if(!admin(u))throw new AccessDeniedException("Solo el administrador puede aprobar o cerrar altas");}

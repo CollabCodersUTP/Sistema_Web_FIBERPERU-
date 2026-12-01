@@ -96,12 +96,16 @@ class SolicitudServicioIntegrationTest {
         assertEquals(3,historial.count());
     }
     @Test @WithMockUser(username=CLIENTE,roles="CLIENTE")
-    void clienteNoSolicitaConsolidadosNiSeApruebaSuPropiaAlta()throws Exception{
+    void clienteNoAccedeAAtencionDeServicios()throws Exception{
         mvc.perform(post("/servicios").contentType(MediaType.APPLICATION_JSON).content(reporte())).andExpect(status().isForbidden());
-        long id=crear(alta("alta-cliente@fiberperu.test"));
-        mvc.perform(post("/servicios/"+id+"/decision").contentType(MediaType.APPLICATION_JSON)
-            .content("{\"aprobar\":true,\"motivo\":\"Autorizacion falsa del solicitante\"}" )).andExpect(status().isForbidden());
-        assertEquals("PENDIENTE_APROBACION",servicios.findById(id).orElseThrow().getEstado());
+        mvc.perform(post("/servicios").contentType(MediaType.APPLICATION_JSON).content(alta("alta-cliente@fiberperu.test"))).andExpect(status().isForbidden());
+        mvc.perform(get("/servicios")).andExpect(status().isForbidden());
+        assertEquals(0,servicios.count());
+    }
+    @Test @WithMockUser(username="tecnico-servicios@fiberperu.test",roles="TECNICO")
+    void tecnicoNoAccedeAAtencionDeServicios()throws Exception{
+        mvc.perform(get("/servicios")).andExpect(status().isForbidden());
+        mvc.perform(post("/servicios").contentType(MediaType.APPLICATION_JSON).content(alta("alta-tecnico@fiberperu.test"))).andExpect(status().isForbidden());
     }
     @Test @WithMockUser(username=COORD,roles="COORDINADOR")
     void coordinadorNoVeSolicitudesDeOtrosNiSuArchivo()throws Exception{
@@ -112,6 +116,8 @@ class SolicitudServicioIntegrationTest {
         mvc.perform(post("/servicios/"+ajena.getIdSolicitudServicio()+"/reporte")).andExpect(status().isForbidden());
         long propia=crear(reporte());
         mvc.perform(get("/servicios/"+propia+"/historial")).andExpect(status().isOk());
+        long altaPropia=crear(alta("alta-coordinacion@fiberperu.test"));
+        mvc.perform(get("/servicios/"+altaPropia+"/historial")).andExpect(status().isOk());
     }
     @Test @WithMockUser(username=ADMIN,roles="ADMINISTRADOR")
     void rechazadaNoSeReabreNiEntregaReporte()throws Exception{

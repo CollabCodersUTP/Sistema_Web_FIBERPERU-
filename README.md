@@ -294,7 +294,7 @@ Se seleccionan las órdenes finalizadas durante el periodo y se utiliza el últi
 P_{\text{oportunas}} = \frac{N_{\text{oportunas}}}{N_{\text{requeridas}}} \times 100
 ```
 
-Los cocientes requieren un denominador mayor que cero; si no hay una muestra válida, se informa que no hay datos. El dashboard muestra cantidades de solicitudes, órdenes por estado y equipos disponibles. KPI-04 dispone de cálculo integrado por periodo; KPI-01, KPI-02, KPI-03 y KPI-05 cuentan con mediciones piloto documentadas en el informe. Estas muestras no representan cumplimiento general de los SLA ni un panel automático de los cinco indicadores.
+Los cocientes requieren un denominador mayor que cero; si no hay una muestra válida, se informa que no hay datos. El dashboard muestra cantidades operativas y un gráfico de barras que se filtra por fechas y se agrupa por día, semana, mes o año. Administración y Coordinación ven órdenes programadas; cada Técnico ve solo sus órdenes; cada Cliente ve solo sus solicitudes registradas. El gráfico cuenta registros por fecha, no calcula los KPI ni mide por sí mismo los SLA. KPI-04 dispone de cálculo integrado por periodo; KPI-01, KPI-02, KPI-03 y KPI-05 cuentan con mediciones piloto documentadas en el informe. Estas muestras no representan cumplimiento general de los SLA ni un panel automático de los cinco indicadores.
 
 ### Acuerdos de Nivel de Servicio (SLA)
 
@@ -344,6 +344,8 @@ La versión publicada integra las funciones principales de instalación, auditor
 | Capítulo XI — Jira | Falta consolidar la evidencia de atención de incidentes que prepara el compañero responsable de Jira. |
 
 El ensayo de recuperación funcional tuvo una fase automática de **24,156 s** y terminó su validación visual en **200,469 s**, con artefactos y permisos previamente preparados. Son mediciones del entorno de ensayo. El servidor habitual permanece `Ready`, en `Standard_B1ms`, con HA deshabilitada; la prueba temporal no representa HA permanente de toda la plataforma ni una reconstrucción regional de Azure.
+
+**Acceso a Atención de servicios:** Administración y Coordinación pueden registrar y consultar solicitudes SOL-02/SOL-03; solo Administración aprueba o rechaza y verifica el alta. La recuperación SOL-04 se realiza desde Personas y accesos por Administración. Clientes usan Solicitudes y Seguimiento; Técnicos consultan sus órdenes y registran evidencias. La restricción de SOL-02/SOL-03 se aplica también en la API.
 
 La configuración y los pasos de publicación están en la [guía de servicios y continuidad](documentacion/DESPLIEGUE_SERVICIOS_Y_CONTINUIDAD.md). Las migraciones aditivas de servicios deben aplicarse antes de iniciar el backend actualizado. La publicación del repositorio ejecuta CI; el despliegue de App Service continúa siendo manual.
 
