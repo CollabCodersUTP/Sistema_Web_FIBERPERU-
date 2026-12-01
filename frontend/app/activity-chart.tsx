@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 
 type Grouping = 'dia' | 'semana' | 'mes' | 'anio'
+type Preset = 'todo' | '7d' | '30d' | 'anio' | 'personalizado'
 
 type Props = {
   title: string
@@ -39,16 +40,35 @@ function next(date: Date, grouping: Grouping): Date {
 
 function label(date: Date, grouping: Grouping): string {
   if (grouping === 'anio') return String(date.getUTCFullYear())
-  const format = new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: 'short', timeZone: 'UTC' })
-  if (grouping === 'semana') return `Sem. ${format.format(date)}`
+  const format = new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })
+  if (grouping === 'semana') return format.format(date)
   if (grouping === 'mes') return new Intl.DateTimeFormat('es-PE', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date)
   return format.format(date)
 }
 
+function localDate(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+
+const periodNames: Record<Grouping, string> = { dia: 'día', semana: 'semana', mes: 'mes', anio: 'año' }
+
 export default function ActivityChart({ title, description, dates, itemLabel }: Props) {
   const [grouping, setGrouping] = useState<Grouping>('mes')
+  const [preset, setPreset] = useState<Preset>('todo')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
+
+  const choosePreset = (value: Exclude<Preset, 'personalizado'>) => {
+    setPreset(value)
+    if (value === 'todo') { setFrom(''); setTo(''); setGrouping('mes'); return }
+    const today = new Date()
+    const start = new Date(today)
+    if (value === '7d') { start.setDate(today.getDate() - 6); setGrouping('dia') }
+    if (value === '30d') { start.setDate(today.getDate() - 29); setGrouping('semana') }
+    if (value === 'anio') { start.setMonth(0, 1); setGrouping('mes') }
+    setFrom(localDate(start))
+    setTo(localDate(today))
+  }
 
   const result = useMemo(() => {
     if (from && to && from > to) return { error: 'La fecha inicial no puede ser posterior a la final.', bars: [], total: 0 }
@@ -74,21 +94,27 @@ export default function ActivityChart({ title, description, dates, itemLabel }: 
   }, [dates, from, to, grouping])
 
   const maximum = Math.max(1, ...result.bars.map(bar => bar.count))
+  const activePeriods = result.bars.filter(bar => bar.count > 0).length
   return <section className="panel activity-chart-panel" aria-label={title}>
-    <div className="activity-chart-heading"><div><h2>{title}</h2><p>{description}</p></div><strong>{result.total} en el periodo</strong></div>
-    <div className="activity-chart-filters">
-      <label>Desde<input type="date" value={from} max={to || undefined} onChange={event => setFrom(event.target.value)} /></label>
-      <label>Hasta<input type="date" value={to} min={from || undefined} onChange={event => setTo(event.target.value)} /></label>
-      <label>Agrupar por<select value={grouping} onChange={event => setGrouping(event.target.value as Grouping)}><option value="dia">Día</option><option value="semana">Semana</option><option value="mes">Mes</option><option value="anio">Año</option></select></label>
-      {(from || to) && <button type="button" className="secondary mini" onClick={() => { setFrom(''); setTo('') }}>Limpiar fechas</button>}
+    <div className="activity-chart-heading"><div><h2>{title}</h2><p>{description}</p></div><div className="activity-chart-summary"><strong>{result.total}</strong><span>{itemLabel}<br />en el periodo</span></div></div>
+    <div className="activity-chart-filter-panel">
+      <div className="activity-chart-presets" role="group" aria-label="Seleccionar periodo">
+        {([['todo', 'Todo'], ['7d', '7 días'], ['30d', '30 días'], ['anio', 'Este año']] as const).map(([value, name]) => <button key={value} type="button" className={preset === value ? 'active' : ''} aria-pressed={preset === value} onClick={() => choosePreset(value)}>{name}</button>)}
+      </div>
+      <div className="activity-chart-filters">
+        <label>Desde<input type="date" value={from} max={to || undefined} onChange={event => { setFrom(event.target.value); setPreset('personalizado') }} /></label>
+        <label>Hasta<input type="date" value={to} min={from || undefined} onChange={event => { setTo(event.target.value); setPreset('personalizado') }} /></label>
+        <label>Agrupar por<select value={grouping} onChange={event => setGrouping(event.target.value as Grouping)}><option value="dia">Día</option><option value="semana">Semana</option><option value="mes">Mes</option><option value="anio">Año</option></select></label>
+      </div>
     </div>
+    <div className="activity-chart-legend"><strong>Registros por {periodNames[grouping]}</strong><span>{activePeriods} {activePeriods === 1 ? 'periodo con actividad' : 'periodos con actividad'}</span></div>
     {result.error ? <p className="activity-chart-message" role="alert">{result.error}</p> : result.bars.length ?
-      <div className="activity-chart-scroll" role="img" aria-label={`${title}: ${result.bars.map(bar => `${bar.name}, ${bar.count}`).join('; ')}`}>
-        <div className="activity-chart-bars" style={{ minWidth: `${Math.max(360, result.bars.length * 56)}px` }}>
-          {result.bars.map(bar => <div className="activity-chart-column" key={bar.key} title={`${bar.name}: ${bar.count} ${itemLabel}`}>
-            <b>{bar.count}</b><div className="activity-chart-track"><span style={{ height: bar.count ? `${Math.max(4, bar.count / maximum * 100)}%` : '0%' }} /></div><small>{bar.name}</small>
-          </div>)}
-        </div>
-      </div> : <p className="activity-chart-message">No hay {itemLabel} con fecha dentro del periodo elegido.</p>}
+      <div className="activity-chart-list" role="list" aria-label={`${title}: ${result.bars.map(bar => `${bar.name}, ${bar.count}`).join('; ')}`}>
+        {result.bars.map(bar => <div className="activity-chart-row" role="listitem" key={bar.key} aria-label={`${bar.name}: ${bar.count} ${itemLabel}`}>
+          <span className="activity-chart-period">{bar.name}</span>
+          <div className="activity-chart-track"><span style={{ width: bar.count ? `${bar.count / maximum * 100}%` : '0%' }} /></div>
+          <strong className="activity-chart-count">{bar.count}</strong>
+        </div>)}
+      </div> : <p className="activity-chart-message">No hay {itemLabel} con fecha en este periodo. Prueba otro rango.</p>}
   </section>
 }
